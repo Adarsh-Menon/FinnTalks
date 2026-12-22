@@ -1,0 +1,33 @@
+from qdrant_client import QdrantClient
+from qdrant_client.models import (
+    VectorParams, Distance, SparseVectorParams, PointStruct, SparseVector
+)
+
+COLLECTION_NAME = "sec_10k_filings"
+
+client = QdrantClient(url="http://localhost:6333", api_key="****")
+
+if client.collection_exists(COLLECTION_NAME):
+    client.delete_collection(COLLECTION_NAME)
+
+client.create_collection(
+    collection_name=COLLECTION_NAME,
+    vectors_config={"dense": VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE)},
+    sparse_vectors_config={"sparse": SparseVectorParams()},
+)
+
+points = []
+for idx, (chunk, dense_vec, sparse_vec) in enumerate(zip(enriched_chunks, dense_vectors, sparse_vectors)):
+    points.append(
+        PointStruct(
+            id=idx,
+            vector={
+                "dense": dense_vec.tolist(),
+                "sparse": SparseVector(indices=sparse_vec.indices.tolist(), values=sparse_vec.values.tolist()),
+            },
+            payload={"text": chunk["text"], **chunk["payload"]},
+        )
+    )
+
+client.upsert(collection_name=COLLECTION_NAME, points=points)
+print(f"Upserted {len(points)} points into '{COLLECTION_NAME}'")

@@ -1,0 +1,25 @@
+FILTER_TEST_QUERIES = [
+    {"query": "product liability and litigation exposure", "ticker": "GE", "label": "GE / Item 3"},
+    {"query": "cybersecurity and data protection risk", "ticker": "AAPL", "label": "AAPL / Item 1A"},
+    {"query": "interest rate and currency exposure", "ticker": "HON", "label": "HON / Item 7A"},
+]
+
+filter_test_results = []
+for tc in FILTER_TEST_QUERIES:
+    q_vec = embedding_model.encode(tc["query"]).tolist()
+    q_filter = Filter(must=[FieldCondition(key="ticker", match=MatchValue(value=tc["ticker"]))])
+
+    unfiltered = client.query_points(collection_name=COLLECTION_NAME, query=q_vec, using="dense", limit=5)
+    filtered = client.query_points(collection_name=COLLECTION_NAME, query=q_vec, using="dense", query_filter=q_filter, limit=5)
+
+    hits_unfiltered = sum(p.payload["ticker"] == tc["ticker"] for p in unfiltered.points)
+    hits_filtered = sum(p.payload["ticker"] == tc["ticker"] for p in filtered.points)
+
+    filter_test_results.append({
+        "label": tc["label"],
+        "unfiltered_rate": hits_unfiltered / 5,
+        "filtered_rate": hits_filtered / 5,
+    })
+
+for r in filter_test_results:
+    print(f"{r['label']:<16} unfiltered={r['unfiltered_rate']:.2f}  filtered={r['filtered_rate']:.2f}")

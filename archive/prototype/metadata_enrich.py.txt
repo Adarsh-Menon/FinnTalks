@@ -1,0 +1,42 @@
+import re
+from collections import Counter
+
+ITEM_PATTERNS = {
+    "Item 1 - Business": r"item\s+1\.?\s+business",
+    "Item 1A - Risk Factors": r"item\s+1a\.?\s+risk\s+factors",
+    "Item 3 - Legal Proceedings": r"item\s+3\.?\s+legal\s+proceedings",
+    "Item 7 - MD&A": r"item\s+7\.?\s+management.s\s+discussion",
+    "Item 7A - Market Risk": r"item\s+7a\.?\s+quantitative\s+and\s+qualitative",
+    "Item 8 - Financial Statements": r"item\s+8\.?\s+financial\s+statements",
+    "Item 9A - Controls and Procedures": r"item\s+9a\.?\s+controls\s+and\s+procedures",
+}
+
+
+def classify_item(text: str) -> str:
+    low = text.lower()
+    for item, pattern in ITEM_PATTERNS.items():
+        if re.search(pattern, low):
+            return item
+    return "General"
+
+
+def enrich_chunk(chunk: Dict, fiscal_year: str) -> Dict:
+    text = chunk["text"]
+    item = classify_item(text)
+
+    chunk["payload"] = {
+        "ticker": chunk["ticker"],
+        "document_section": item,
+        "page": chunk["page"],
+        "fiscal_year": fiscal_year,
+    }
+    return chunk
+
+
+enriched_chunks = [enrich_chunk(c, "FY24") for c in raw_chunks]
+
+print(f"Total chunks: {len(enriched_chunks)}")
+print("\nItem distribution:")
+print(Counter(c["payload"]["document_section"] for c in enriched_chunks))
+print("\nChunks per ticker:")
+print(Counter(c["payload"]["ticker"] for c in enriched_chunks))

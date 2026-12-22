@@ -1,0 +1,6 @@
+[
+  {"ticker":"AAPL","fiscal_year":"FY2024","path":"data/raw/AAPL_FY2024.pdf","url":"https://cdn.kscope.io/a6ac3148f61462e1b7d60719ee317ef9.pdf","description":"Apple FY2024 Form 10-K"},
+  {"ticker":"MSFT","fiscal_year":"FY2024","path":"data/raw/MSFT_FY2024.pdf","url":"https://microsoft.gcs-web.com/static-files/1c864583-06f7-40cc-a94d-d11400c83cc8","description":"Microsoft FY2024 Form 10-K"},
+  {"ticker":"HON","fiscal_year":"FY2024","path":"data/raw/HON_FY2024.pdf","url":"https://investor.honeywell.com/static-files/98bf174f-edb5-4dfe-8f24-1455590edbcb","description":"Honeywell FY2024 annual report including Form 10-K"},
+  {"ticker":"GE","fiscal_year":"FY2024","path":"data/raw/GE_FY2024.pdf","url":"https://www.geaerospace.com/sites/default/files/geaerospace_2024annualreport.pdf","description":"GE Aerospace FY2024 annual report including Form 10-K"}
+]

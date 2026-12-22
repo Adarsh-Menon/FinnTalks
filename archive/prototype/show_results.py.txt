@@ -1,0 +1,57 @@
+def show_results(results, title):
+    print(f"--- {title} ---")
+    for p in results.points:
+        print(f"score={p.score:.3f}  ticker={p.payload['ticker']:<6}  "
+              f"section={p.payload['document_section']:<30} page={p.payload['page']}")
+        print("   ", p.payload["text"][:140].replace("\n", " "), "...")
+    print()
+
+
+query_text = "supply chain disruption and litigation risk"
+query_vector = embedding_model.encode(query_text).tolist()
+
+unfiltered_results = client.query_points(
+    collection_name=COLLECTION_NAME, query=query_vector, using="dense", limit=5,
+)
+
+show_results(unfiltered_results, "UNFILTERED (pure semantic search)")
+
+
+from qdrant_client.models import Filter, FieldCondition, MatchValue
+
+filtered_results = client.query_points(
+    collection_name=COLLECTION_NAME,
+    query=query_vector,
+    using="dense",
+    query_filter=Filter(
+        must=[
+            FieldCondition(key="ticker", match=MatchValue(value="MSFT")),
+            FieldCondition(key="document_section", match=MatchValue(value="Item 1A - Risk Factors")),
+        ]
+    ),
+    limit=5,
+)
+
+show_results(filtered_results, "FILTERED (ticker = MSFT, section = Item 1A)")
+
+rom qdrant_client.models import Prefetch, FusionQuery, Fusion
+
+hybrid_query_text = "ASC 606 revenue recognition"
+hybrid_query_vector = embedding_model.encode(hybrid_query_text).tolist()
+hybrid_query_sparse = list(sparse_model.embed([hybrid_query_text]))[0]
+
+hybrid_results = client.query_points(
+    collection_name=COLLECTION_NAME,
+    prefetch=[
+        Prefetch(query=hybrid_query_vector, using="dense", limit=20),
+        Prefetch(
+            query=SparseVector(indices=hybrid_query_sparse.indices.tolist(), values=hybrid_query_sparse.values.tolist()),
+            using="sparse",
+            limit=20,
+        ),
+    ],
+    query=FusionQuery(fusion=Fusion.RRF),
+    limit=5,
+)
+
+show_results(hybrid_results, "HYBRID (dense + sparse RRF fusion, query = 'ASC 606 revenue recognition')")

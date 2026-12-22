@@ -1,0 +1,6 @@
+from fastembed import SparseTextEmbedding
+
+sparse_model = SparseTextEmbedding(model_name="Qdrant/bm25")
+sparse_vectors = list(sparse_model.embed(texts))
+
+print(f"Generated {len(sparse_vectors)} sparse (BM25) vectors")

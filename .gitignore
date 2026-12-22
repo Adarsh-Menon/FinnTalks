@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FinnTalks: public source downloads, derived corpora and experiment outputs
+data/raw/*
+data/reference/*
+data/processed/*
+artifacts/runs/*
+configs/download_receipts.json
+.deepeval/
+.env.*
+!.env.example

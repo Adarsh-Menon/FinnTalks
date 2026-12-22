@@ -1,0 +1,32 @@
+import fitz
+from typing import List, Dict
+
+MAX_CHUNK_CHARS = 800
+
+
+def parse_document(pdf_path: str, ticker: str) -> List[Dict]:
+    doc = fitz.open(pdf_path)
+    chunks = []
+    for page_num, page in enumerate(doc):
+        text = page.get_text()
+        for para in text.split("\n\n"):
+            para = para.strip()
+            if len(para) <= 100:
+                continue
+            for i in range(0, len(para), MAX_CHUNK_CHARS):
+                piece = para[i:i + MAX_CHUNK_CHARS].strip()
+                if len(piece) > 100:
+                    chunks.append({
+                        "text": piece,
+                        "page": page_num + 1,
+                        "ticker": ticker,
+                    })
+    return chunks
+
+
+raw_chunks = []
+for ticker, path in FILINGS.items():
+    if os.path.exists(path):
+        raw_chunks.extend(parse_document(path, ticker))
+
+print(f"Parsed {len(raw_chunks)} chunks across {len(FILINGS)} filings")

@@ -1,0 +1,15 @@
+import os
+
+DATA_DIR = "data/10k_filings"
+os.makedirs(DATA_DIR, exist_ok=True)
+
+FILINGS = {
+    "AAPL": os.path.join(DATA_DIR, "AAPL_10K_FY24.pdf"),
+    "MSFT": os.path.join(DATA_DIR, "MSFT_10K_FY24.pdf"),
+    "HON":  os.path.join(DATA_DIR, "HON_10K_FY24.pdf"),
+    "GE":   os.path.join(DATA_DIR, "GE_10K_FY24.pdf"),
+}
+
+for ticker, path in FILINGS.items():
+    exists = os.path.exists(path)
+    print(f"{ticker}: {'found' if exists else 'MISSING'} at {path}")

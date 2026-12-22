@@ -1,0 +1,15 @@
+{
+  "name": "sec-fy2024-pilot",
+  "corpus": "data/processed/chunks.jsonl",
+  "queries": "data/evaluation/queries.jsonl",
+  "output_dir": "artifacts/runs",
+  "dense_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "dense_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "top_k": 5,
+  "candidate_k": 30,
+  "rrf_constant": 60,
+  "seed": 42,
+  "bootstrap_samples": 2000,
+  "judge_model": "gpt-4.1-mini",
+  "judge_threshold": 0.7
+}

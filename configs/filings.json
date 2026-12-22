@@ -1,0 +1,16 @@
+[
+  {
+    "ticker": "AAPL",
+    "fiscal_year": "FY2024",
+    "path": "data/raw/AAPL_FY2024.pdf",
+    "url": "https://cdn.kscope.io/a6ac3148f61462e1b7d60719ee317ef9.pdf",
+    "description": "Apple FY2024 Form 10-K"
+  },
+  {
+    "ticker": "GE",
+    "fiscal_year": "FY2024",
+    "path": "data/raw/GE_FY2024.pdf",
+    "url": "https://www.geaerospace.com/sites/default/files/geaerospace_2024annualreport.pdf",
+    "description": "GE Aerospace FY2024 annual report including Form 10-K"
+  }
+]

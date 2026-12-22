@@ -1,0 +1,10 @@
+from sentence_transformers import SentenceTransformer
+
+embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+
+texts = [c["text"] for c in enriched_chunks]
+dense_vectors = embedding_model.encode(texts, show_progress_bar=True, batch_size=64)
+
+VECTOR_SIZE = dense_vectors.shape[1]
+print(f"Embedded {len(texts)} chunks into {VECTOR_SIZE}-dim dense vectors"
+      
