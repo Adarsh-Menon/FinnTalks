@@ -22,10 +22,30 @@ ignored by Git; query labels and configs are versioned.
 or a remote model are unavailable. It calls DeepEval's documented `measure()` API,
 supplies scope in the judge input and issuer/year/page labels in the context, and
 saves each case progressively. It never reports failed calls as zero scores.
-Existing judge output is protected against accidental overwrite. To repeat a judge
-run, create a fresh experiment run. Partial judge failures are visible in the report
-and return a failing CLI status. There is no external experiment upload.
+Existing judge output is protected against accidental overwrite. `judge --resume`
+reuses successful metric scores and retries only missing or failed measurements;
+the model, threshold and retrieval fingerprint must match. Four independent cases
+run concurrently by default (`--workers` controls this), with atomic progress saves.
+To obtain fresh scores for every case, create a new experiment run. Partial judge
+failures are visible in the report and return a failing CLI status. There is no
+external experiment upload.
 
 The original Qdrant/fastembed snippets remain in `archive/prototype`. A future
 Qdrant adapter should preserve the same prefilter and candidate-depth semantics
 and pass the retrieval contract tests before comparing production ANN results.
+
+## Streamlit workbench
+
+`streamlit_app.py` starts the local dashboard. `dashboard.py` renders interactive
+Altair charts and controls; `dashboard_data.py` handles saved runs and live query
+comparisons independently of the UI. Browsing artifacts does not load the embedding
+model. The query lab caches the index/model and verifies the corpus fingerprint
+before reusing a benchmark's saved embeddings.
+
+New comparisons are written to separate timestamped `artifacts/playground/`
+directories. They never overwrite benchmark artifacts. Known relevance metrics
+are calculated only when the submitted query and metadata scope match a labeled
+benchmark question. Paid OpenAI judging requires an explicit button click and a
+reference answer; opening the dashboard or submitting a search does not call it.
+The server binds to localhost. It is a local research UI, not an authenticated
+multi-user deployment.

@@ -227,6 +227,7 @@ data/raw/*
 data/reference/*
 data/processed/*
 artifacts/runs/*
+artifacts/playground/*
 configs/download_receipts.json
 .deepeval/
 .env.*

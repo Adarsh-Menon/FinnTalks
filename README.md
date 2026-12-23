@@ -20,6 +20,32 @@ paired bootstrap comparisons, model embeddings and a reproducibility manifest.
 The first run downloads the MiniLM embedding model; later runs can use its cache.
 Run commands from the repository root.
 
+## Streamlit dashboard
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[ui,eval]" -c requirements/validated-constraints.txt
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+Open **http://localhost:8501**. The dashboard includes:
+
+- **Overview:** interactive retrieval/DeepEval graphs, category filters, a per-query
+  heatmap, paired-effect tables, and HTML/CSV downloads.
+- **Query lab:** enter a question or load a benchmark example, set company/year,
+  top-k and candidate depth, then compare all four methods and inspect passages.
+  It reuses the selected run's corpus embeddings and verifies the corpus checksum.
+  Custom queries show scope and timing; known benchmark queries also show nDCG.
+- **Evidence & judges:** inspect retrieved evidence, known relevance labels and
+  saved DeepEval explanations for each benchmark question.
+- **Run details:** inspect the exact experiment settings and provenance.
+
+Query comparisons are saved separately under `artifacts/playground/`. Browsing
+and retrieval make no OpenAI calls. To judge a live comparison, provide an expected
+answer and explicitly click **Run DeepEval on this comparison** (12 paid metric
+measurements). Retry reuses successful saved scores. API keys stay in the local
+environment or `.env`; the UI does not display them. The server binds only to
+localhost by default. The first custom search loads the embedding model.
+
 ## OpenAI + DeepEval
 
 Copy `.env.example` to `.env` and set `OPENAI_API_KEY` locally. Never commit or
@@ -28,6 +54,11 @@ paste the key into chat. Then judge the completed retrieval run:
 ```powershell
 .\.venv\Scripts\python.exe -m finntalks judge artifacts/runs/<run-id>
 ```
+
+If interrupted or partially failed, add `--resume` to reuse completed scores and
+retry only missing/failed measurements. Use `--workers 1` for sequential judging;
+the default is four concurrent cases. Resume rejects changed retrieval inputs,
+judge models or thresholds.
 
 This makes paid OpenAI API calls with the public filing passages and reference
 answers. The default is `gpt-4.1-mini`, configurable in `configs/experiment.json`

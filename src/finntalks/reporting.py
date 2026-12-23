@@ -150,13 +150,62 @@ def build_report(run_dir):
                 {"variant": row["variant"], metric: row["metrics"][metric]["score"]}
                 for row in judge_rows
             ]
-            ax.bar(LABELS, [average(flattened, v, metric) for v in VARIANTS], color=COLORS)
+            bars = ax.bar(LABELS, [average(flattened, v, metric) for v in VARIANTS], color=COLORS)
+            ax.bar_label(bars, fmt="%.2f", padding=3)
             ax.set(ylim=(0, 1.1), title=metric.replace("_", " ").title())
+        fig.suptitle(f"DeepEval | {judge_status['model']} | {judge_status['status']}")
         save(fig, "deepeval")
         judge_html = f"<p>Judge status: {html.escape(judge_status['status'])}. "
         judge_html += (
             "Failed calls are excluded from means; inspect deepeval.jsonl for reasons.</p>"
         )
+        judge_summary = []
+        for variant in VARIANTS:
+            variant_rows = [r for r in judge_rows if r["variant"] == variant]
+            for metric in metrics:
+                scored = [
+                    r["metrics"][metric]
+                    for r in variant_rows
+                    if r["metrics"][metric].get("score") is not None
+                ]
+                judge_summary.append(
+                    {
+                        "variant": variant,
+                        "metric": metric,
+                        "mean_score": float(np.mean([m["score"] for m in scored]))
+                        if scored
+                        else None,
+                        "scored_cases": len(scored),
+                        "expected_cases": manifest["queries"],
+                        "passed_cases": sum(m.get("passed", False) for m in scored),
+                        "recorded_cost_usd": sum(m.get("cost_usd") or 0 for m in scored),
+                    }
+                )
+        with (run_dir / "deepeval_summary.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(judge_summary[0]))
+            writer.writeheader()
+            writer.writerows(judge_summary)
+        judge_html += (
+            "<table><tr><th>Variant</th><th>Metric</th><th>Mean</th><th>Coverage</th></tr>"
+        )
+        for row in judge_summary:
+            score = f"{row['mean_score']:.3f}" if row["mean_score"] is not None else "n/a"
+            judge_html += (
+                f"<tr><td>{row['variant']}</td><td>{row['metric']}</td>"
+                f"<td>{score}</td><td>{row['scored_cases']}/{row['expected_cases']}</td></tr>"
+            )
+        judge_html += (
+            "</table><p>Recorded costs exclude failed calls and provider billing adjustments.</p>"
+        )
+        judge_html += "<details><summary>Read the judge's scores and explanations</summary>"
+        for row in judge_rows:
+            title = html.escape(f"{row['query_id']} / {row['variant']}")
+            judge_html += f"<details><summary>{title}</summary>"
+            for metric, result in row["metrics"].items():
+                reason = html.escape(result.get("reason") or result.get("error") or "No reason")
+                judge_html += f"<p><b>{metric}: {result.get('score')}</b><br>{reason}</p>"
+            judge_html += "</details>"
+        judge_html += "</details>"
 
     with (run_dir / "metrics.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))

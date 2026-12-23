@@ -1,6 +1,8 @@
 import sys
 from types import ModuleType
 
+import pytest
+
 from finntalks.evaluation import judge_run
 from finntalks.io import read_jsonl, write_jsonl
 
@@ -52,3 +54,18 @@ def test_deepeval_receives_scope_reference_and_ordered_context(tmp_path, monkeyp
     assert (
         read_jsonl(tmp_path / "deepeval.jsonl")[0]["metrics"]["contextual_recall"]["score"] == 0.5
     )
+    # A resume must not pay for successful measurements a second time.
+    assert judge_run(tmp_path, resume=True)
+    assert len(observed) == 3
+    with pytest.raises(ValueError, match="same judge model"):
+        judge_run(tmp_path, threshold=0.8, resume=True)
+    rows = read_jsonl(tmp_path / "deepeval.jsonl")
+    rows[0]["metrics"]["contextual_recall"] = {"score": None, "error": "RetryError"}
+    write_jsonl(tmp_path / "deepeval.jsonl", rows)
+    assert judge_run(tmp_path, resume=True)
+    assert len(observed) == 4
+    retrievals = read_jsonl(tmp_path / "retrievals.jsonl")
+    retrievals[0]["query"] = "changed question"
+    write_jsonl(tmp_path / "retrievals.jsonl", retrievals)
+    with pytest.raises(ValueError, match="inputs changed"):
+        judge_run(tmp_path, resume=True)
